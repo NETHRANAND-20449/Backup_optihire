@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Dashboard - OptiHire{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-r from-primary-600 to-primary-800 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-4xl font-bold mb-2">Welcome, {{ current_user.full_name or current_user.username }}!</h1>
+        <p class="text-xl text-gray-100">Track your applications and discover new opportunities</p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+        <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm font-medium">Total Applications</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-1">{{ stats.total_applications }}</p>
+                </div>
+                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <span class="text-2xl">📄</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm font-medium">Shortlisted</p>
+                    <p class="text-3xl font-bold text-green-600 mt-1">{{ stats.shortlisted }}</p>
+                </div>
+                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                    <span class="text-2xl">✅</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm font-medium">Pending</p>
+                    <p class="text-3xl font-bold text-yellow-600 mt-1">{{ stats.pending }}</p>
+                </div>
+                <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                    <span class="text-2xl">⏰</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 shadow-lg border border-gray-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-sm font-medium">Avg Match Score</p>
+                    <p class="text-3xl font-bold text-primary-600 mt-1">{{ "%.1f"|format(stats.avg_score) }}%</p>
+                </div>
+                <div class="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center">
+                    <span class="text-2xl">🎯</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+        <!-- Upcoming Interviews Calendar -->
+        <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4 flex items-center">
+                <span class="text-3xl mr-3">📅</span>
+                Upcoming Interviews
+            </h2>
+
+            {% if interview_events %}
+            <div class="space-y-4">
+                {% for event in interview_events[:5] %}
+                <div class="border {% if event.is_completed %}border-green-200 bg-green-50{% else %}border-purple-200 bg-purple-50{% endif %} rounded-xl p-4 hover:{% if event.is_completed %}border-green-400{% else %}border-purple-400{% endif %} transition {% if event.is_completed %}opacity-75{% endif %}">
+                    <div class="flex items-start justify-between mb-2">
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-900">{{ event.job_title }}</h3>
+                            <p class="text-sm text-gray-600">{{ event.company }}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            {% if event.is_completed %}
+                            <span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-semibold">
+                                ✓ Completed
+                            </span>
+                            {% endif %}
+                            <span class="bg-{% if event.is_completed %}gray{% else %}purple{% endif %}-100 text-{% if event.is_completed %}gray{% else %}purple{% endif %}-700 px-2 py-1 rounded text-xs font-semibold">
+                                {{ event.interview_duration }} min
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 mt-3 text-sm">
+                        <span class="flex items-center gap-1 text-{% if event.is_completed %}gray-600{% else %}purple-700{% endif %} font-medium">
+                            📆 {{ event.date }}
+                        </span>
+                        <span class="flex items-center gap-1 text-{% if event.is_completed %}gray-600{% else %}purple-700{% endif %} font-medium">
+                            ⏰ {{ event.time }}
+                        </span>
+                    </div>
+                    {% if event.interview_notes %}
+                    <p class="text-xs text-gray-500 mt-2 italic">{{ event.interview_notes[:100] }}{% if event.interview_notes|length > 100 %}...{% endif %}</p>
+                    {% endif %}
+                    {% if event.is_completed and event.completed_at %}
+                    <p class="text-xs text-green-600 mt-2 font-medium">Completed: {{ event.completed_at[:10] if event.completed_at else 'Earlier' }}</p>
+                    {% endif %}
+                    <div class="flex gap-2 mt-3">
+                        <a href="{{ url_for('candidates.view_application', application_id=event.application_id) }}"
+                            class="flex-1 text-center text-sm bg-gray-100 text-gray-700 py-2 rounded hover:bg-gray-200">
+                            View Details
+                        </a>
+                        {% if not event.is_completed %}
+                        <a href="{{ url_for('interview_room.room', application_id=event.application_id) }}"
+                            class="flex-1 text-center text-sm bg-purple-600 text-white py-2 rounded hover:bg-purple-700">
+                            Join Room
+                        </a>
+                        {% else %}
+                        <button disabled class="flex-1 text-center text-sm bg-gray-300 text-gray-500 py-2 rounded cursor-not-allowed">
+                            Interview Ended
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-8">
+                <div class="text-5xl mb-3">📭</div>
+                <p class="text-gray-600 mb-4">No upcoming interviews scheduled</p>
+                <p class="text-sm text-gray-500">When you're scheduled for an interview, it will appear here</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Recommended Jobs -->
+        <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4 flex items-center">
+                <span class="text-3xl mr-3">💼</span>
+                Recommended Jobs
+            </h2>
+
+            {% if recommended_jobs %}
+            <div class="space-y-4">
+                {% for item in recommended_jobs[:5] %}
+                <div class="border border-gray-200 rounded-lg p-4 hover:border-primary-400 transition">
+                    <div class="flex items-start justify-between mb-2">
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-900">{{ item.job.title }}</h3>
+                            <p class="text-sm text-gray-600">{{ item.job.company }}</p>
+                        </div>
+                        <span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-semibold">
+                            {{ "%.0f"|format(item.score * 100) }}% Match
+                        </span>
+                    </div>
+                    <div class="flex gap-2 mt-3">
+                        <a href="{{ url_for('jobs.view_job', job_id=item.job.id) }}"
+                            class="flex-1 text-center text-sm bg-gray-100 text-gray-700 py-2 rounded hover:bg-gray-200">
+                            View Details
+                        </a>
+                        <a href="{{ url_for('candidates.apply_job', job_id=item.job.id) }}"
+                            class="flex-1 text-center text-sm bg-primary-600 text-white py-2 rounded hover:bg-primary-700">
+                            Apply
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-8">
+                <p class="text-gray-600 mb-4">Upload a resume to get personalized job recommendations</p>
+                <a href="{{ url_for('candidates.upload_resume') }}"
+                    class="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700 inline-block">
+                    Upload Resume
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Notifications Section -->
+    <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100 mb-12">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-2xl font-bold text-gray-900 flex items-center">
+                <span class="text-3xl mr-3">🔔</span>
+                Recent Notifications
+            </h2>
+            <a href="{{ url_for('profile.notifications') }}"
+                class="text-primary-600 hover:text-primary-700 font-semibold">
+                View All →
+            </a>
+        </div>
+
+        {% if notifications %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for notif in notifications %}
+            <div
+                class="border-l-4 {% if notif.notification_type == 'success' %}border-green-500 bg-green-50{% elif notif.notification_type == 'warning' %}border-yellow-500 bg-yellow-50{% else %}border-blue-500 bg-blue-50{% endif %} p-3 rounded">
+                <h4 class="font-semibold text-gray-900 text-sm">{{ notif.title }}</h4>
+                <p class="text-xs text-gray-600 mt-1">{{ notif.message[:80] }}{% if notif.message|length > 80 %}...{% endif %}</p>
+                <p class="text-xs text-gray-500 mt-2">{{ notif.created_at.strftime('%b %d, %Y') }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-6">
+            <p class="text-gray-600">No new notifications</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold text-gray-900 flex items-center">
+                <span class="text-3xl mr-3">📋</span>
+                Recent Applications
+            </h2>
+            <a href="{{ url_for('candidates.my_applications') }}"
+                class="text-primary-600 hover:text-primary-700 font-semibold">
+                View All →
+            </a>
+        </div>
+
+        {% if applications %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-gray-200">
+                        <th class="text-left py-3 px-4 font-semibold text-gray-700">Job Title</th>
+                        <th class="text-left py-3 px-4 font-semibold text-gray-700">Company</th>
+                        <th class="text-left py-3 px-4 font-semibold text-gray-700">Match Score</th>
+                        <th class="text-left py-3 px-4 font-semibold text-gray-700">Status</th>
+                        <th class="text-left py-3 px-4 font-semibold text-gray-700">Applied</th>
+                        <th class="text-left py-3 px-4 font-semibold text-gray-700">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications[:10] %}
+                    <tr class="border-b border-gray-100 hover:bg-gray-50">
+                        <td class="py-3 px-4 font-medium text-gray-900">{{ app.job.title }}</td>
+                        <td class="py-3 px-4 text-gray-700">{{ app.job.company }}</td>
+                        <td class="py-3 px-4">
+                            <span
+                                class="font-semibold {% if app.similarity_score >= 0.7 %}text-green-600{% elif app.similarity_score >= 0.5 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                                {{ "%.0f"|format(app.similarity_score * 100) }}%
+                            </span>
+                        </td>
+                        <td class="py-3 px-4">
+                            {% set is_new = app.get('updated_at') and app.get('updated_at') != app.get('applied_at', '') %}
+                            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold
+                                {% if app.status == 'shortlisted' %}bg-green-100 text-green-700
+                                {% elif app.status == 'pending' %}bg-yellow-100 text-yellow-700
+                                {% elif app.status == 'rejected' %}bg-red-100 text-red-700
+                                {% elif app.status == 'interview' %}bg-blue-100 text-blue-700
+                                {% elif app.status == 'hired' %}bg-purple-100 text-purple-700
+                                {% endif %}">
+                                {% if is_new %}<span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>{% endif %}
+                                {{ app.status.title() }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-sm text-gray-600">{{ app.applied_at.strftime('%b %d, %Y') }}</td>
+                        <td class="py-3 px-4">
+                            <a href="{{ url_for('candidates.view_application', application_id=app.id) }}"
+                                class="text-primary-600 hover:text-primary-700 text-sm font-medium">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <div class="text-6xl mb-4">📝</div>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">No applications yet</h3>
+            <p class="text-gray-600 mb-6">Start applying to jobs to see them here</p>
+            <a href="{{ url_for('jobs.list_jobs') }}"
+                class="bg-primary-600 text-white px-6 py-3 rounded-lg hover:bg-primary-700 inline-block">
+                Browse Jobs
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

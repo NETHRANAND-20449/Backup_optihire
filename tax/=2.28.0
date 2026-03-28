@@ -1,0 +1,77 @@
+  error: subprocess-exited-with-error
+  
+  pip subprocess to install build dependencies did not run successfully.
+  exit code: 1
+  
+  [57 lines of output]
+  Ignoring oldest-supported-numpy: markers 'python_version < "3.12"' don't match your environment
+  Collecting meson-python==0.13.1
+    Downloading meson_python-0.13.1-py3-none-any.whl.metadata (4.1 kB)
+  Collecting meson==1.2.1
+    Downloading meson-1.2.1-py3-none-any.whl.metadata (1.7 kB)
+  Collecting wheel
+    Downloading wheel-0.46.3-py3-none-any.whl.metadata (2.4 kB)
+  Collecting Cython<3,>=0.29.33
+    Using cached Cython-0.29.37-py2.py3-none-any.whl.metadata (3.1 kB)
+  Collecting numpy<2,>=1.26.0
+    Using cached numpy-1.26.4.tar.gz (15.8 MB)
+    Installing build dependencies: started
+    Installing build dependencies: finished with status 'done'
+    Getting requirements to build wheel: started
+    Getting requirements to build wheel: finished with status 'done'
+    Installing backend dependencies: started
+    Installing backend dependencies: finished with status 'done'
+    Preparing metadata (pyproject.toml): started
+    Preparing metadata (pyproject.toml): finished with status 'error'
+    error: subprocess-exited-with-error
+  
+    Preparing metadata (pyproject.toml) did not run successfully.
+    exit code: 1
+  
+    [21 lines of output]
+    + C:\Python313\python.exe C:\Users\tejpa\AppData\Local\Temp\pip-install-g82bdh_e\numpy_727d3285637144ebb09ee411224c679d\vendored-meson\meson\meson.py setup C:\Users\tejpa\AppData\Local\Temp\pip-install-g82bdh_e\numpy_727d3285637144ebb09ee411224c679d C:\Users\tejpa\AppData\Local\Temp\pip-install-g82bdh_e\numpy_727d3285637144ebb09ee411224c679d\.mesonpy-fcxwr93g -Dbuildtype=release -Db_ndebug=if-release -Db_vscrt=md --native-file=C:\Users\tejpa\AppData\Local\Temp\pip-install-g82bdh_e\numpy_727d3285637144ebb09ee411224c679d\.mesonpy-fcxwr93g\meson-python-native-file.ini
+    The Meson build system
+    Version: 1.2.99
+    Source dir: C:\Users\tejpa\AppData\Local\Temp\pip-install-g82bdh_e\numpy_727d3285637144ebb09ee411224c679d
+    Build dir: C:\Users\tejpa\AppData\Local\Temp\pip-install-g82bdh_e\numpy_727d3285637144ebb09ee411224c679d\.mesonpy-fcxwr93g
+    Build type: native build
+    Project name: NumPy
+    Project version: 1.26.4
+    WARNING: Failed to activate VS environment: Could not find C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe
+  
+    ..\meson.build:1:0: ERROR: Unknown compiler(s): [['icl'], ['cl'], ['cc'], ['gcc'], ['clang'], ['clang-cl'], ['pgcc']]
+    The following exception(s) were encountered:
+    Running `icl ""` gave "[WinError 2] The system cannot find the file specified"
+    Running `cl /?` gave "[WinError 2] The system cannot find the file specified"
+    Running `cc --version` gave "[WinError 2] The system cannot find the file specified"
+    Running `gcc --version` gave "[WinError 2] The system cannot find the file specified"
+    Running `clang --version` gave "[WinError 2] The system cannot find the file specified"
+    Running `clang-cl /?` gave "[WinError 2] The system cannot find the file specified"
+    Running `pgcc --version` gave "[WinError 2] The system cannot find the file specified"
+  
+    A full log can be found at C:\Users\tejpa\AppData\Local\Temp\pip-install-g82bdh_e\numpy_727d3285637144ebb09ee411224c679d\.mesonpy-fcxwr93g\meson-logs\meson-log.txt
+    [end of output]
+  
+    note: This error originates from a subprocess, and is likely not a problem with pip.
+  error: metadata-generation-failed
+  
+  Encountered error while generating package metadata.
+  
+  See above for output.
+  
+  note: This is an issue with the package mentioned above, not pip.
+  hint: See above for details.
+  [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+
+[notice] A new release of pip is available: 25.0.1 -> 26.0.1
+[notice] To update, run: python.exe -m pip install --upgrade pip
+error: subprocess-exited-with-error
+
+pip subprocess to install build dependencies did not run successfully.
+exit code: 1
+
+See above for output.
+
+note: This error originates from a subprocess, and is likely not a problem with pip.
